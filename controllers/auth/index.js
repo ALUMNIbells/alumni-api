@@ -6,6 +6,7 @@ import { Resend } from 'resend';
 import { getEnv, listEnv } from "swiftenv";
 import Admin from "../../models/Admin.js";
 import { emailVerificationTemplate, passwordResetTemplate } from "../../utils/emailTemplates.js";
+import logEvent from "../../utils/logger.js";
 
 const {RESEND_API_KEY} = listEnv();
 const resend = new Resend(RESEND_API_KEY); 
@@ -78,9 +79,11 @@ export const SignIn = async (req, res, next) => {
     }
     const isPasswordCorrect = bcrypt.compareSync(req.body.password, user.password);
     if (!isPasswordCorrect) {
+        await logEvent('AUTH_FAILURE', {user: req.body.email, ip: req.ip, action: 'Student:Login Attempt', details: 'Invalid password'});
         return res.status(400).json({message: 'Invalid password'});
     }
     const token = jwt.sign({id: user._id, email: user.email, fullName: user.fullName, role: 'student'}, process.env.JWT_SECRET, {expiresIn: '1d'});
+    await logEvent('AUTH_SUCCESS', {user: req.body.email, ip: req.ip, action: 'Student:Login Attempt', details: 'Successful login'});
     return res.status(200).json({token, user: {
         id: user._id, 
         fullName: user.fullName, 
@@ -182,12 +185,19 @@ export const AdminSignIn = async (req, res, next) => {
     }
     const isPasswordCorrect = bcrypt.compareSync(req.body.password, user.password);
     if (!isPasswordCorrect) {
+        await logEvent('AUTH_FAILURE', {user: req.body.email, ip: req.ip, action: 'Admin:Login Attempt', details: 'Invalid password'});
         return res.status(400).json({message: 'Invalid password'});
     }
     const token = jwt.sign({id: user._id, email: user.email, fullName: user.fullName, role: user.role}, process.env.JWT_SECRET);
+    await logEvent('AUTH_SUCCESS', {user: req.body.email, ip: req.ip, action: 'Admin:Login Attempt', details: 'Successful login'});
     return res.status(200).json({
         token, 
-        user: {id: user._id, fullName: user.fullName, email: user.email, role: user.role}});
+        user: {
+            id: user._id,
+            fullName: user.fullName, 
+            email: user.email, 
+            role: user.role
+    }});
 }
 
 export const DeleteAdmin = async (req, res, next) => {
@@ -199,6 +209,7 @@ export const DeleteAdmin = async (req, res, next) => {
     if (!user) {
         return res.status(404).json({message: 'User not found'});
     }
+    await logEvent('ADMIN_REMOVAL_REQUEST', {user: req.user.id, ip: req.ip, action: 'DELETED AN ADMIN', details: `${req.user.fullName} tried to delete admin ${adminId}`});
     await user.remove();
     return res.status(200).json({message: 'User deleted successfully'});
 }

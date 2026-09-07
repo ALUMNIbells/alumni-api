@@ -20,6 +20,11 @@ const requireRole = (roles) => (req, res, next) => {
 // Get website config (public)
 router.get('/config', getWebsiteConfig);
 
+//send year for cold start
+router.get('/config/year', (req, res)=>{
+  res.send('2026')
+})
+
 // Update website config (SuperAdmin only)
 router.put('/config', verifyTken, requireRole(['super-admin', 'admin']), updateWebsiteConfig);
 
