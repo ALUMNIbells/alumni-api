@@ -8,7 +8,7 @@ const AdminSchema = new mongoose.Schema({
     resetTokenExpiry: { type: Date },
     role: {type: String, default: 'admin', enum: ['admin', 'registrar-admin', 'super-admin']}
 }, {
-    timestamps: true,
+    timestamps: true, 
 });
 
 const Admin = mongoose.model('Admin', AdminSchema);

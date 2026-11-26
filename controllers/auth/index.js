@@ -1,4 +1,4 @@
-import Student from "../../models/Student.js";
+import Student, { STUDENT_TYPES } from "../../models/Student.js";
 import Transaction from "../../models/Transaction.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -12,6 +12,8 @@ const {RESEND_API_KEY} = listEnv();
 const resend = new Resend(RESEND_API_KEY); 
 
 export const SignUp = async (req, res, next) => {
+    const studentType = STUDENT_TYPES.find((type) => type.toLowerCase() === String(req.body.studentType || "").trim().toLowerCase());
+    if (!studentType) return res.status(400).json({ message: `studentType is required and must be one of: ${STUDENT_TYPES.join(", ")}` });
     const salt = bcrypt.genSaltSync(10);
     const hash = bcrypt.hashSync(req.body.password, salt);
     const user = await Student.findOne({email: req.body.email}); 
@@ -46,6 +48,7 @@ export const SignUp = async (req, res, next) => {
         phone: transaction.phone,
         college: transaction.college,
         course: transaction.course,
+        studentType,
         password: hash,
         token,
         tokenExpiry
@@ -91,7 +94,8 @@ export const SignIn = async (req, res, next) => {
         phone: user.phone,
         college: user.college,
         matricNo: user.matricNo,
-        course: user.course
+        course: user.course,
+        studentType: user.studentType
     }});
 }
 

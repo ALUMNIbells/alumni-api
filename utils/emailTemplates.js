@@ -369,6 +369,20 @@ export const welcomeEmailTemplate = (fullName) => {
     `
 }
 
+const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char]));
+
+export const broadcastEmailTemplate = (title, body, fullName = "") => `
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:32px 12px;background:#f5f8ff;font-family:Arial,Helvetica,sans-serif;color:#263238">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
+<table role="presentation" width="600" style="max-width:600px;background:#fff;border-radius:12px;overflow:hidden" cellspacing="0" cellpadding="0">
+<tr><td style="background:#0a66c2;color:#fff;padding:24px 32px;font-size:20px;font-weight:bold">Bells University Alumni Association</td></tr>
+<tr><td style="padding:32px"><h1 style="margin:0 0 20px;font-size:25px;color:#17324d">${escapeHtml(title)}</h1>${fullName ? `<p style="font-size:16px">Hello ${escapeHtml(fullName)},</p>` : ""}<div style="font-size:16px;line-height:1.7;white-space:pre-wrap">${escapeHtml(body)}</div></td></tr>
+<tr><td style="background:#f5f8ff;padding:20px 32px;color:#777;font-size:13px">&copy; ${new Date().getFullYear()} Bells University Alumni Association. All rights reserved.</td></tr>
+</table></td></tr></table></body></html>`;
+
 export const connectionRequestTemplate = ({
     recipientName,
     requesterName,

@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+
+export const STUDENT_TYPES = ["undergraduate", "MSC", "PGD", "PHD", "MBA", "M.ENG", "M.PHIL"];
  
 
 const StudentSchema = new mongoose.Schema({
@@ -8,6 +10,7 @@ const StudentSchema = new mongoose.Schema({
     phone: {type:String, required:true},
     college: {type:String, required:true}, 
     course: {type:String, required:true},
+    studentType: { type: String, enum: STUDENT_TYPES, default: null, index: true },
     imgurl: {type:String},
     occupation: {type:String},
     address: {type:String},
