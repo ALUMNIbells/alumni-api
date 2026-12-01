@@ -8,6 +8,7 @@
     "dev": "nodemon index.js",
     "start": "node index.js",
     "backfill:student-types": "node scripts/backfillStudentTypes.js",
+    "backfill:clearance-accounts": "node scripts/backfillClearanceAccounts.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "postinstall": "npx puppeteer browsers install chrome"
   },

@@ -10,7 +10,7 @@ import { welcomeEmailTemplate } from "../../utils/emailTemplates.js";
 import { Resend } from "resend";
 import PAYMENT_TYPES from "../../utils/paymentConfig.js";
 import { getNextReceiptNumber } from "../../utils/getNextReceiptNumber.js";
-import Student from "../../models/Student.js";
+import { ensureStudentAccount } from "../../utils/ensureStudentAccount.js";
 
 const {RESEND_API_KEY} = listEnv();
 const resend = new Resend(RESEND_API_KEY); 
@@ -22,6 +22,24 @@ const clearanceDuesTypes = ["ALUMNI CLEARANCE DUES",
    "ALUMNI CLEARANCE DUES - PGD", 
    "ALUMNI CLEARANCE DUES - PHD"
   ]
+
+const createClearanceAccountAndWelcome = async (transaction) => {
+  const account = await ensureStudentAccount(transaction);
+  if (!account.created) return;
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Bells University Alumni Association <noreply@notifications.bellsuniversityalumni.com>',
+      to: account.student.email,
+      subject: 'Your Bells University Alumni account is ready',
+      html: welcomeEmailTemplate(account.student.fullName, account.temporaryPassword),
+    });
+    if (error) console.error("Welcome email failed:", error.message || error);
+  } catch (emailError) {
+    // The successful payment and account remain valid if email delivery is
+    // unavailable; the student can use the password reset flow.
+    console.error("Welcome email failed:", emailError.message);
+  }
+};
 
 export const initializePayment = async (req, res) => {
   const { matricNo, fullName, email, phone, type, college, course, sku, qty } = req.body;
@@ -187,6 +205,9 @@ export const VerifyPayment = async (req, res) => {
       return res.status(404).json({ message: "Transaction not found." });
     }
     if (transaction.status === "completed" && transaction.receiptNumber) {
+      if (clearanceDuesTypes.includes(transaction.type)) {
+        await createClearanceAccountAndWelcome(transaction);
+      }
       return res.status(200).json({ message: "Payment already verified", data: transaction });
     }
 
@@ -246,28 +267,8 @@ export const VerifyPayment = async (req, res) => {
         { new: true }
       );
 
-      const studentexists = await Student.findOne({ matricNo: transaction.matricNo });
-
-      if((transaction.type === 'ALUMNI CLEARANCE DUES'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - MSC'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - PGD'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - M. ENG'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - M. PHIL'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - MBA'
-         || transaction.type === 'ALUMNI CLEARANCE DUES - PHD') && !studentexists
-        ) {
-        const { data, error } = await resend.emails.send({
-            from: 'Bells University Alumni Association <noreply@notifications.bellsuniversityalumni.com>',
-            to: transaction.email,
-            subject: 'Welcome to Bells University Alumni Community',
-            html: welcomeEmailTemplate(transaction.fullName),
-        });
-  
-        if (error) {
-            return console.error({ error });
-        }
-  
-        console.log({ data });
+      if (clearanceDuesTypes.includes(tx.type)) {
+        await createClearanceAccountAndWelcome(tx);
       }
 
       // Respond

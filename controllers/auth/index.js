@@ -95,7 +95,8 @@ export const SignIn = async (req, res, next) => {
         college: user.college,
         matricNo: user.matricNo,
         course: user.course,
-        studentType: user.studentType
+        studentType: user.studentType,
+        mustResetPassword: user.mustResetPassword
     }});
 }
 
@@ -320,6 +321,7 @@ export const studentPasswordResetVerify = async (req, res, next) => {
     const salt = bcrypt.genSaltSync(10);
     const hash = bcrypt.hashSync(newPassword, salt);
     user.password = hash;
+    user.mustResetPassword = false;
     user.resetToken = null;
     user.resetTokenExpiry = null;
     await user.save();

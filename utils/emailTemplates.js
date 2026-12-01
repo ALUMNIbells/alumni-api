@@ -225,7 +225,7 @@ export const passwordResetTemplate = ( code) => {
     `
 }
 
-export const welcomeEmailTemplate = (fullName) => {
+export const welcomeEmailTemplate = (fullName, temporaryPassword) => {
     return `
         <!DOCTYPE html>
         <html lang="en" style="margin: 0; padding: 0;">
@@ -306,17 +306,16 @@ export const welcomeEmailTemplate = (fullName) => {
                             margin: 24px 0;
                         "
                         >
-                        <p style="margin: 0; font-size: 15px;">
-                            💡 You can now sign up or sign in to your
-                            <strong>Alumni Member Account</strong> using the email
-                            address you used during your alumni payment to enjoy these
-                            privileges and opportunities.
+                        <p style="margin: 0 0 12px; font-size: 15px;">
+                            Your Alumni Member Account has been created using the email address you used for your payment.
                         </p>
+                        <p style="margin: 0 0 8px; font-size: 15px;"><strong>Temporary password:</strong></p>
+                        <p style="margin: 0; padding: 12px 16px; background:#fff; border:1px dashed #0a66c2; border-radius:4px; font-family:monospace; font-size:18px; word-break:break-all;">${escapeHtml(temporaryPassword)}</p>
                         </div>
 
                         <div style="text-align: center; margin: 30px 0;">
                         <a
-                            href="https://www.bellsuniversityalumni.com/register"
+                            href="https://www.bellsuniversityalumni.com/login"
                             style="
                             background-color: #0a66c2;
                             color: #ffffff;
@@ -326,7 +325,7 @@ export const welcomeEmailTemplate = (fullName) => {
                             font-weight: 600;
                             display: inline-block;
                             "
-                            >Access Alumni Portal</a
+                            >Sign in to Alumni Portal</a
                         >
                         </div>
 
@@ -338,7 +337,7 @@ export const welcomeEmailTemplate = (fullName) => {
                             text-align: center;
                         "
                         >
-                        Stay connected. Grow together.<br />
+                        For your security, sign in and reset this temporary password using the Forgot Password option. Do not share your password.<br /><br />Stay connected. Grow together.<br />
                         <strong>Bells University Alumni Association</strong>
                         </p>
                     </td>

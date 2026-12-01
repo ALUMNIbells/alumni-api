@@ -45,6 +45,12 @@ Returns newest first, with pagination metadata. Each item stores the content, au
 { "email": "alumni@example.com", "password": "...", "studentType": "undergraduate" }
 ```
 
-## Backfill existing students
+## Automatic accounts for clearance payments
 
-Run `npm run backfill:student-types` with `MONGO_URI` configured. For each email, the script selects its latest completed transaction whose type is an `ALUMNI CLEARANCE DUES` variant and maps that transaction to the student type. It updates students with a matching email, leaves students without a qualifying dues transaction unchanged, and is safe to rerun.
+Successful payment verification now creates a student account for any `ALUMNI CLEARANCE DUES` variant when no account exists for that matric number or email. The account uses the clearance transaction's student type, is marked verified, and gets a random temporary password stored as a bcrypt hash. A welcome email contains the temporary password and directs the student to sign in and use Forgot Password to replace it. Existing accounts keep their password; their student type is synchronized from the completed clearance payment.
+
+To process past payments, run `npm run backfill:clearance-accounts` with `MONGO_URI` and `RESEND_API_KEY` configured. It considers completed clearance payments, uses the latest payment per matric number, creates only missing accounts, and emails credentials only for accounts it creates. It prints a summary of created accounts and email failures. The script is safe to rerun; use the student password reset flow if a welcome email could not be delivered.
+
+## Backfill student types for existing accounts
+
+Run `npm run backfill:student-types` with `MONGO_URI` configured. For each email, the script uses the latest completed transaction whose type is an `ALUMNI CLEARANCE DUES` variant and maps that transaction to the student type. It updates matching student records and leaves students without a qualifying dues transaction unchanged. It is safe to rerun.

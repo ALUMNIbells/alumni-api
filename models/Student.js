@@ -16,6 +16,7 @@ const StudentSchema = new mongoose.Schema({
     address: {type:String},
     description: {type:String},
     verified: {type:Boolean, default:false},
+    mustResetPassword: { type: Boolean, default: false },
     password: {type:String, required:true},
     token: {type:String},
     tokenExpiry: {type:Date},
