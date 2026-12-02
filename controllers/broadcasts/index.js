@@ -3,8 +3,28 @@ import { listEnv } from "swiftenv";
 import Student, { STUDENT_TYPES } from "../../models/Student.js";
 import BroadcastEmail from "../../models/BroadcastEmail.js";
 import { broadcastEmailTemplate } from "../../utils/emailTemplates.js";
+import cloudinary from "../../utils/cloudinary.js";
+import streamifier from "streamifier";
 
 const resend = new Resend(listEnv().RESEND_API_KEY);
+
+const uploadBroadcastImage = (buffer) => new Promise((resolve, reject) => {
+  const stream = cloudinary.uploader.upload_stream(
+    { folder: "broadcast-emails", resource_type: "image" },
+    (error, result) => error ? reject(error) : resolve(result),
+  );
+  streamifier.createReadStream(buffer).pipe(stream);
+});
+
+const isSupportedImage = (buffer) => {
+  const isJpeg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isPng = buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const signature = buffer.subarray(0, 6).toString("ascii");
+  const isGif = signature === "GIF87a" || signature === "GIF89a";
+  const isWebp = buffer.subarray(0, 4).toString("ascii") === "RIFF"
+    && buffer.subarray(8, 12).toString("ascii") === "WEBP";
+  return isJpeg || isPng || isGif || isWebp;
+};
 
 export const sendBroadcast = async (req, res) => {
   try {
@@ -14,6 +34,9 @@ export const sendBroadcast = async (req, res) => {
     }
     if (subject.length > 200 || title.length > 200 || body.length > 20000) {
       return res.status(400).json({ message: "subject/title must be at most 200 characters and body at most 20000 characters" });
+    }
+    if (req.file && !isSupportedImage(req.file.buffer)) {
+      return res.status(400).json({ message: "Uploaded file is not a supported image" });
     }
     let normalizedType = null;
     if (studentType !== undefined && studentType !== null && studentType !== "all") {
@@ -26,6 +49,17 @@ export const sendBroadcast = async (req, res) => {
     const students = await Student.find(query).select("email fullName").lean();
     if (!students.length) return res.status(404).json({ message: "No students found for this audience" });
 
+    let imageUrl = null;
+    if (req.file) {
+      try {
+        const uploadedImage = await uploadBroadcastImage(req.file.buffer);
+        imageUrl = uploadedImage.secure_url;
+      } catch (error) {
+        console.error("Broadcast image upload failed:", error.message);
+        return res.status(502).json({ message: "Failed to upload broadcast image" });
+      }
+    }
+
     const recipients = [];
     for (let offset = 0; offset < students.length; offset += 10) {
       const group = students.slice(offset, offset + 10);
@@ -35,7 +69,7 @@ export const sendBroadcast = async (req, res) => {
             from: "Bells University Alumni Association <noreply@notifications.bellsuniversityalumni.com>",
             to: student.email,
             subject: subject.trim(),
-            html: broadcastEmailTemplate(title.trim(), body.trim(), student.fullName),
+            html: broadcastEmailTemplate(title.trim(), body.trim(), student.fullName, imageUrl),
           });
           return { email: student.email, status: error ? "failed" : "sent", error: error?.message || null };
         } catch (error) {
@@ -47,7 +81,7 @@ export const sendBroadcast = async (req, res) => {
     const sentCount = recipients.filter(({ status }) => status === "sent").length;
     const failedCount = recipients.length - sentCount;
     const broadcast = await BroadcastEmail.create({
-      subject: subject.trim(), title: title.trim(), body: body.trim(), studentType: normalizedType,
+      subject: subject.trim(), title: title.trim(), body: body.trim(), studentType: normalizedType, imageUrl,
       recipientCount: recipients.length, sentCount, failedCount,
       status: sentCount === 0 ? "failed" : failedCount ? "partial" : "completed",
       sentBy: req.user.id, recipients,
@@ -68,7 +102,7 @@ export const getBroadcastHistory = async (req, res) => {
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
     const [items, total] = await Promise.all([
       BroadcastEmail.find().sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)
-        .select("subject title body studentType recipientCount sentCount failedCount status sentBy createdAt recipients")
+        .select("subject title body studentType imageUrl recipientCount sentCount failedCount status sentBy createdAt recipients")
         .populate("sentBy", "fullName email").lean(),
       BroadcastEmail.countDocuments(),
     ]);

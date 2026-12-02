@@ -2,6 +2,7 @@ import express from "express";
 import { SignUp, SignIn, VerifyEmail, ResendVerificationToken, AdminSignIn, AddAdmin, DeleteAdmin, GetAllAdmins, AdminPasswordResetSend, AdminPasswordResetVerify, studentPasswordResetSend, studentPasswordResetVerify } from "../../controllers/auth/index.js";
 import verifyTken from "../../verifyToken.js";
 import { sendBroadcast, getBroadcastHistory } from "../../controllers/broadcasts/index.js";
+import { parseBroadcastForm } from "../../utils/broadcastImageUpload.js";
 
 const router = express.Router();
 const requireAdmin = (req, res, next) => {
@@ -44,7 +45,7 @@ const requireAdmin = (req, res, next) => {
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             required: [subject, title, body]
@@ -56,6 +57,10 @@ const requireAdmin = (req, res, next) => {
  *                 type: string
  *                 description: Omit or use all to include everyone
  *                 enum: [all, undergraduate, MSC, PGD, PHD, MBA, M.ENG, M.PHIL]
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *                 description: Optional JPEG, PNG, WebP, or GIF image, maximum 5 MB
  *     responses:
  *       200: { description: Broadcast sent to all selected recipients }
  *       207: { description: Broadcast partially sent; per-recipient outcomes are saved }
@@ -85,7 +90,7 @@ router.post('/password-reset/send', studentPasswordResetSend);
 router.post('/password-reset/verify', studentPasswordResetVerify);
 router.post('/admin/login', AdminSignIn);
 router.post('/admin/signup', verifyTken, AddAdmin);
-router.post('/admin/broadcasts', verifyTken, requireAdmin, sendBroadcast);
+router.post('/admin/broadcasts', verifyTken, requireAdmin, parseBroadcastForm, sendBroadcast);
 router.get('/admin/broadcasts', verifyTken, requireAdmin, getBroadcastHistory);
 router.delete('/admin/:adminId', verifyTken, DeleteAdmin);
 router.get('/admin/list', verifyTken, GetAllAdmins);

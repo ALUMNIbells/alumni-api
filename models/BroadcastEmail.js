@@ -5,6 +5,7 @@ const BroadcastEmailSchema = new mongoose.Schema({
   title: { type: String, required: true },
   body: { type: String, required: true },
   studentType: { type: String, default: null },
+  imageUrl: { type: String, default: null },
   recipientCount: { type: Number, required: true },
   sentCount: { type: Number, required: true, default: 0 },
   failedCount: { type: Number, required: true, default: 0 },

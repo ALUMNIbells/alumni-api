@@ -6,16 +6,17 @@ All endpoints are under `/api/v1` and require an admin or super-admin bearer tok
 
 `POST /auth/admin/broadcasts`
 
-```json
-{
-  "subject": "Alumni update",
-  "title": "A message from the Alumni Association",
-  "body": "Hello alumni,\n\nHere is the latest update.",
-  "studentType": "MSC"
-}
+```bash
+curl -X POST https://www.bellsuniversityalumni.com/api/v1/auth/admin/broadcasts \
+  -H "Authorization: Bearer <admin-token>" \
+  -F 'subject=Alumni update' \
+  -F 'title=A message from the Alumni Association' \
+  -F $'body=Hello alumni,\n\nHere is the latest update.' \
+  -F 'studentType=MSC' \
+  -F 'image=@./announcement.jpg'
 ```
 
-`subject`, `title`, and `body` are required strings. `studentType` may be omitted or set to `all` to target every student, or one of `undergraduate`, `MSC`, `PGD`, `PHD`, `MBA`, `M.ENG`, `M.PHIL`. The matching is case-insensitive. The HTML email uses the existing Alumni visual style; body content is escaped and displayed as plain text. The endpoint sends individual messages through Resend, in groups of ten concurrent requests, so recipients do not see each other's addresses.
+Send `multipart/form-data`. `subject`, `title`, and `body` are required text fields. `studentType` may be omitted or set to `all` to target every student, or one of `undergraduate`, `MSC`, `PGD`, `PHD`, `MBA`, `M.ENG`, `M.PHIL`. The matching is case-insensitive. Optionally attach one `image` field (JPEG, PNG, WebP, or GIF, maximum 5 MB). The image is uploaded to Cloudinary and displayed inline in the designed email as a hosted hero image; it is not sent as an attachment. The returned broadcast history includes its `imageUrl`. Body text is escaped and displayed with readable spacing. The endpoint sends individual messages through Resend, in groups of ten concurrent requests, so recipients do not see each other's addresses.
 
 A successful or partially successful send returns the broadcast ID and counts:
 

@@ -372,14 +372,16 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => (
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[char]));
 
-export const broadcastEmailTemplate = (title, body, fullName = "") => `
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(title)}</title></head>
-<body style="margin:0;padding:32px 12px;background:#f5f8ff;font-family:Arial,Helvetica,sans-serif;color:#263238">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="600" style="max-width:600px;background:#fff;border-radius:12px;overflow:hidden" cellspacing="0" cellpadding="0">
-<tr><td style="background:#0a66c2;color:#fff;padding:24px 32px;font-size:20px;font-weight:bold">Bells University Alumni Association</td></tr>
-<tr><td style="padding:32px"><h1 style="margin:0 0 20px;font-size:25px;color:#17324d">${escapeHtml(title)}</h1>${fullName ? `<p style="font-size:16px">Hello ${escapeHtml(fullName)},</p>` : ""}<div style="font-size:16px;line-height:1.7;white-space:pre-wrap">${escapeHtml(body)}</div></td></tr>
-<tr><td style="background:#f5f8ff;padding:20px 32px;color:#777;font-size:13px">&copy; ${new Date().getFullYear()} Bells University Alumni Association. All rights reserved.</td></tr>
+export const broadcastEmailTemplate = (title, body, fullName = "", imageUrl = null) => `
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:36px 12px;background:#f2f5fa;font-family:Arial,Helvetica,sans-serif;color:#26364a">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center">
+<table role="presentation" width="640" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:640px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px rgba(21,48,81,.08)">
+<tr><td style="background:#103b68;padding:22px 32px;border-bottom:4px solid #d5ae63"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="color:#fff;font-size:18px;font-weight:bold;letter-spacing:.2px">BELLS UNIVERSITY<br><span style="font-size:12px;font-weight:normal;letter-spacing:1.4px;color:#dbe8f5">ALUMNI ASSOCIATION</span></td></tr></table></td></tr>
+${imageUrl ? `<tr><td style="padding:0;background:#eaf0f7"><img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(title)}" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;line-height:100%"></td></tr>` : ""}
+<tr><td style="padding:36px 40px 40px"><div style="font-size:11px;font-weight:bold;letter-spacing:1.5px;color:#a47a31;text-transform:uppercase;margin-bottom:12px">Alumni Association Update</div><h1 style="margin:0 0 22px;font-size:30px;line-height:1.25;color:#163b61;font-weight:700">${escapeHtml(title)}</h1>${fullName ? `<p style="margin:0 0 18px;font-size:16px;line-height:1.6">Hello ${escapeHtml(fullName)},</p>` : ""}<div style="font-size:16px;line-height:1.8;color:#46576a;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(body)}</div></td></tr>
+<tr><td style="background:#f6f8fb;border-top:1px solid #e7edf4;padding:22px 32px;color:#69798b;font-size:13px;line-height:1.6">Stay connected. Grow together.<br><strong style="color:#294967">Bells University Alumni Association</strong><br>&copy; ${new Date().getFullYear()} All rights reserved.</td></tr>
 </table></td></tr></table></body></html>`;
 
 export const connectionRequestTemplate = ({

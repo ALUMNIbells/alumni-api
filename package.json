@@ -28,6 +28,7 @@
     "html-pdf-node": "^1.0.8",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.15.1",
+    "multer": "^2.5.0",
     "nodemon": "^3.1.10",
     "number-to-words": "^1.2.4",
     "puppeteer": "^24.10.2",
